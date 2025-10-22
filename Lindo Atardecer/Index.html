@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Lindo Atardecer</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <header>
+    <div class="header-content">
+      <img src="assets/logo.jpg" alt="Logo Lindo Atardecer" class="logo" style="width: 60px;" />
+      <h1>Apartamentos Lindo Atardecer</h1>
+    </div>
+  </header>
+
+  <section class="hero">
+    <img src="assets/imagenfrontal.jpg" alt="Vista frontal de Lindo Atardecer" class="hero-img" />
+    <div class="hero-text">
+      <h2>Bienvenido a Lindo Atardecer</h2>
+      <p>Descubre el lugar perfecto para relajarte y disfrutar de los mejores atardeceres en Quepos.</p>
+    </div>
+  </section>
+  <nav>
+    <button onclick="scrollToSection('apartamentos')">Apartamentos</button>
+    <button onclick="scrollToSection('info')">Información</button>
+    <button onclick="scrollToSection('contacto')">Contáctenos</button>
+  </nav>
+
+  <section id="apartamentos">
+    <h2>Disponibles</h2>
+    <div class="filters">
+      <input type="text" id="search" placeholder="Buscar..." oninput="filterApartments()" />
+      <input type="number" id="minPrice" placeholder="Precio mínimo" oninput="filterApartments()" />
+      <input type="number" id="maxPrice" placeholder="Precio máximo" oninput="filterApartments()" />
+    </div>
+    <div class="apartments" id="grid"></div>
+  </section>
+
+  <section id="info" class="info-section">
+    <h2>Información General</h2>
+    <ul class="info-list">
+      <li>No se aceptan mascotas.</li>
+      <li>Todos los apartamentos tienen acceso a 3 piscinas y un fogón.</li>
+      <li>Completamente amueblados.</li>
+      <li>Disponibilidad de 1, 2 y 3 habitaciones.</li>
+    </ul>
+    
+    <div class="gallery">
+      <div class="gallery-item">
+        <img src="assets/atardecer.jpg" alt="Vista del atardecer" />
+        <p>Disfruta de hermosos atardeceres</p>
+      </div>
+      <div class="gallery-item">
+        <img src="assets/piscina.jpg" alt="Área de piscina" />
+        <p>Refréscate en nuestras piscinas</p>
+      </div>
+      <div class="gallery-item">
+        <img src="assets/queposdenoche.jpg" alt="Vista nocturna de Quepos" />
+        <p>Vistas espectaculares de Quepos</p>
+      </div>
+      <div class="gallery-item">
+        <img src="assets/noche.jpg" alt="Vista nocturna" />
+        <p>Noches mágicas</p>
+      </div>
+    </div>
+  </section>
+
+  <section id="ubicacion" class="location-section">
+    <h2>Ubicación</h2>
+    <p>
+      <strong>Apartamentos Lindo Atardecer</strong><br>
+      Quepos, Costa Rica<br>
+      <span class="location-ref">Aproximadamente 50 mts después del plantel del ICE</span>
+    </p>
+    <div class="map-container">
+      <iframe
+        src="https://www.google.com/maps/embed?pb=!1m14!1m8!1m3!1d1576.4488996405444!2d-84.1586623601037!3d9.433775307577362!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x8fa173bf09f2571b%3A0x6cd2e02746474bae!2sLindo%20Atardecer%20Apartamentos!5e0!3m2!1ses!2scr!4v1753244339997!5m2!1ses!2scr"
+        width="100%" height="300" style="border:0; border-radius:12px; box-shadow:0 2px 12px #ffb199;" allowfullscreen="" loading="lazy" referrerpolicy="no-referrer-when-downgrade"></iframe>
+    </div>
+  </section>
+
+  <section id="contacto" class="contact-section">
+    <h2>Contáctenos</h2>
+    <div class="contact-methods">
+      <div><strong>O llámanos:</strong><br> +506 1234-5678<br> +506 8765-4321</div>
+    </div>
+    <form>
+      <label for="name">Nombre</label>
+      <input type="text" id="name" name="name" required />
+      <label for="email">Correo</label>
+      <input type="email" id="email" name="email" required />
+      <label for="message">Mensaje</label>
+      <textarea id="message" name="message" rows="5" required></textarea>
+      <button type="submit">Enviar</button>
+    </form>
+  </section>
+
+  <div class="modal" id="modal">
+    <div class="modal-content" id="modalContent"></div>
+  </div>
+
+  <script>
+    const apartments = Array.from({length: 30}).map((_, i) => {
+      const rooms = (i % 3) + 1;
+      const view = i % 2 === 0;
+      const price = 550 + (rooms - 1) * 75 + (view ? 50 : 0);
+      return {
+        id: i,
+        title: `Apartamento ${i + 1}`,
+        rooms,
+        view,
+        price,
+        image: view ? 'assets/atardecer.jpg' : 'assets/queposdenoche.jpg',
+        description: `Apartamento de ${rooms} habitación${rooms > 1 ? 'es' : ''} con${view ? '' : ' sin'} vista a Quepos.`
+      };
+    });
+
+    const grid = document.getElementById('grid');
+    const modal = document.getElementById('modal');
+    const modalContent = document.getElementById('modalContent');
+
+    function filterApartments() {
+      const search = document.getElementById('search').value.toLowerCase();
+      const min = parseInt(document.getElementById('minPrice').value) || 0;
+      const max = parseInt(document.getElementById('maxPrice').value) || 10000;
+      grid.innerHTML = '';
+      apartments
+        .filter(a => a.title.toLowerCase().includes(search) && a.price >= min && a.price <= max)
+        .forEach(renderApartment);
+    }
+
+    function renderApartment(apartment) {
+      const div = document.createElement('div');
+      div.className = 'apartment';
+      div.innerHTML = `
+        <img src="${apartment.image}" alt="${apartment.title}" />
+        <h3>${apartment.title}</h3>
+        <p>${apartment.description}</p>
+        <p><strong>$${apartment.price}</strong></p>
+        <button onclick="event.stopPropagation(); scrollToSection('contacto')">Reservar</button>
+      `;
+      div.addEventListener('click', () => showModal(apartment));
+      grid.appendChild(div);
+    }
+
+    function showModal(apartment) {
+      modalContent.innerHTML = `
+        <h3>${apartment.title}</h3>
+        <img src="${apartment.image}" alt="${apartment.title}" style="width:100%; border-radius:10px;" />
+        <p>${apartment.description}</p>
+        <ul>
+          <li>Habitaciones: ${apartment.rooms}</li>
+          <li>${apartment.view ? 'Vista a Quepos' : 'Sin vista'}</li>
+          <li>Precio: $${apartment.price}</li>
+        </ul>
+      `;
+      modal.style.display = 'flex';
+    }
+
+    modal.addEventListener('click', e => {
+      if (e.target === modal) modal.style.display = 'none';
+    });
+
+    function scrollToSection(id) {
+      const el = document.getElementById(id);
+      if (el) el.scrollIntoView({ behavior: 'smooth' });
+    }
+
+    filterApartments();
+  </script>
+</body>
+</html>
